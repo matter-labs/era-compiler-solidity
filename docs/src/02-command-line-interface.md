@@ -383,11 +383,11 @@ zksolc 'Simple.sol' --no-cbor-metadata
 
 Enables the EraVM extensions.
 
-If this flag is set, calls to addresses `0xFFFF` and below are substituted by special EraVM instructions.
+If this flag is set, calls to addresses `0xFFFF` and below are substituted by special EraVM instructions. The address must be a literal at the call, as described in [When a call is compiled as a simulation](./eravm/06-extensions.md#when-a-call-is-compiled-as-a-simulation).
 
 In Yul mode, the `verbatim_*` instruction family becomes available.
 
-The full list of EraVM extensions and their usage can be found [here](./06-eravm-extensions.md).
+The full list of EraVM extensions and their usage can be found [here](./eravm/06-extensions.md).
 
 Usage:
 
@@ -558,7 +558,7 @@ Binary:
 zksolc --yul 'Simple.yul' --bin --solc '/path/to/solc'
 ```
 
-*zksolc* features its own dialect of Yul with extensions for EraVM. If [the extensions](./06-eravm-extensions.md) are enabled, it is not possible to use *solc* for validation.
+*zksolc* features its own dialect of Yul with extensions for EraVM. If [the extensions](./eravm/06-extensions.md) are enabled, it is not possible to use *solc* for validation.
 
 
 
