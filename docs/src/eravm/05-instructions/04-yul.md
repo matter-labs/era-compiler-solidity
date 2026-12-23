@@ -76,4 +76,4 @@ It is a Yul optimizer hint ignored by **zksolc**.
 
 Original [Yul](https://docs.soliditylang.org/en/latest/yul.html#verbatim) auxiliary instruction.
 
-Unlike on EVM, on EraVM this instruction has nothing to do with insertions of EVM bytecode. Instead, it is used to implement [ZKsync EraVM Yul Extensions](https://matter-labs.github.io/era-compiler-solidity/latest/06-eravm-extensions.html). In order to compile a Yul contract with extensions, both [Yul mode](../../02-command-line-interface.md#--yul) and [EraVM extensions](../../02-command-line-interface.md#--enable-eravm-extensions) must be enabled.
+Unlike on EVM, on EraVM this instruction has nothing to do with insertions of EVM bytecode. Instead, it is used to implement [ZKsync EraVM Yul Extensions](../06-extensions.md). In order to compile a Yul contract with extensions, both [Yul mode](../../02-command-line-interface.md#--yul) and [EraVM extensions](../../02-command-line-interface.md#--enable-eravm-extensions) must be enabled.

@@ -13,6 +13,19 @@ Since *zksolc* could only operate on Yul received from *solc*, it was not possib
 
 Call simulations are the only way to use EraVM extensions in Solidity.
 
+#### When a call is compiled as a simulation
+
+*zksolc* recognizes a call simulation only if it can resolve the address to a literal in the Yul it compiles. This applies to Solidity compiled with the `yul` codegen, which is the *zksolc* default, and to Yul mode. The address argument of `call`, `staticcall` or `delegatecall` must be either:
+
+1. A literal, for example `staticcall(0, 0xFFFC, 0, 0xFFFF, 0, 0)`.
+2. A variable declared as `let a := 0xFFFC` earlier in the same block. Assigning the address to an existing variable (`a := 0xFFFC`) does not count. Between the declaration and the call, there can only be variable declarations, assignments and expression statements, and none of them can assign or redeclare `a`. The call can also be in the condition of an `if` or the expression of a `switch` that follows them.
+
+In any other case, the call is compiled as an ordinary call to that address, without an error or a warning. For example, this happens if the variable is declared in an outer block, assigned again, used after an `if`, `switch` or `for` statement, or used in the condition of a `for` loop.
+
+For Solidity, *zksolc* always enables the *solc* optimizer. It usually leaves the address as a literal, but it can replace it with a variable that holds the same value, for example one declared in an outer block or a Solidity variable, and then the call is compiled as an ordinary call. To avoid this, do not store the same value in a variable in the function that makes the call. In Yul mode, *solc* does not optimize the input, so pass the address as a literal, or use [`verbatim`](#verbatim) instead.
+
+It is recommended to check that each simulation is compiled to the expected instruction, for example with [`--asm`](../02-command-line-interface.md#--asm). A simulation that was not recognized appears as an ordinary far call.
+
 ### `verbatim`
 
 In Yul mode, there is a special instruction called `verbatim` that allows emitting EraVM-specific instructions directly from Yul. This instruction is more robust than call simulations, as it allows passing more arguments to the instruction, and it is not affected by the *solc*'s optimizer. Unfortunately, `verbatim` is only available in Yul mode and cannot be used in Solidity.
@@ -62,6 +75,8 @@ Instructions that use active pointers have a reference to this section.
 ## Constant Arrays
 
 Constant arrays are a set of global arrays that can be used to store constant values. They are not accessible directly from Yul, but they can be used to store constant values that are used in multiple places in the contract.
+
+Where the constant array instructions below require a literal, the argument must be a literal at the call in the Yul that *zksolc* compiles. Unlike the [simulation address](#when-a-call-is-compiled-as-a-simulation), a variable is not accepted, even if it holds a literal, and compilation fails with an error such as `Const array index is missing`. In Solidity, the *solc* optimizer can replace a literal argument with a variable that holds the same value, which also fails.
 
 
 
@@ -1062,9 +1077,9 @@ assembly {
 
 Declares a new [global array of constants](#constant-arrays). After the array is declared, it must be right away filled with values using [the set instruction](#constant-array-set-0xffe0) and declared final using [the finalization instruction](#constant-array-finalize-0xffdf).
 
-Index must be an 8-bit constant value in the range `[0; 255]`.
+Index must be an 8-bit literal in the range `[0; 255]`.
 
-Size must be a 16-bit constant value in the range `[0; 65535]`.
+Size must be a 16-bit literal in the range `[0; 65535]`.
 
 Pseudo-code:
 ```solidity
@@ -1086,21 +1101,21 @@ assembly {
 
 Sets a value in a [global array of constants](#constant-arrays).
 
-Index must be an 8-bit constant value in the range `[0; 255]`.
+Index must be an 8-bit literal in the range `[0; 255]`.
 
-Size must be a 16-bit constant value in the range `[0; 65535]`.
+Offset must be a 16-bit literal in the range `[0; 65535]`.
 
-Value must be a 256-bit constant value.
+Value must be a 256-bit literal.
 
 Pseudo-code:
 ```solidity
-const_array_set(index, size, value)
+const_array_set(index, offset, value)
 ```
 
 Solidity usage:
 ```solidity
 assembly {
-    let _ := staticcall(index, 0xFFE0, size, 0xFFFF, value, 0)
+    let _ := staticcall(index, 0xFFE0, offset, 0xFFFF, value, 0)
 }
 ```
 
@@ -1112,7 +1127,7 @@ assembly {
 
 Finalizes a [global array of constants](#constant-arrays).
 
-Index must be an 8-bit constant value in the range `[0; 255]`.
+Index must be an 8-bit literal in the range `[0; 255]`.
 
 Pseudo-code:
 ```solidity
@@ -1134,9 +1149,9 @@ assembly {
 
 Gets a value from a [global array of constants](#constant-arrays).
 
-Index must be an 8-bit constant value in the range `[0; 255]`.
+Index must be an 8-bit literal in the range `[0; 255]`.
 
-Offset must be a 16-bit constant value in the range `[0; 65535]`.
+Offset can be a runtime value. It is not bounds-checked.
 
 Pseudo-code:
 ```solidity
@@ -1176,9 +1191,9 @@ assembly {
 
 ## Throw (verbatim-only)
 
-Throws a [function-level exception](./03-exception-handling.md#function-level).
+Throws a [function-level exception](./04-exception-handling.md#function-level).
 
-For a deeper dive into EraVM exceptions, see [this page](./03-exception-handling.md).
+For a deeper dive into EraVM exceptions, see [this page](./04-exception-handling.md).
 
 Pseudo-code:
 ```solidity
