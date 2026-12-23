@@ -1,5 +1,22 @@
 # The `zksolc` changelog
 
+## [1.5.19] - 2026-12-23
+
+### Changed
+
+- EraVM call simulations are recognized only if the address is a literal at the call, or a variable declared with a literal earlier in the same block. Otherwise, the call is compiled as an ordinary call
+- Literal arguments of the constant array simulations can no longer be passed through variables, which is now a compilation error
+
+### Fixed
+
+- Ordinary calls compiled as EraVM call simulations if the address variable was reassigned or redeclared after holding a simulation address
+- EraVM miscompiles in the `select` instruction expansion and folding, stack spill combining, and if-conversion
+- EraVM miscompiles in constant folding of `byte`, `exp` with a power of two base, and `keccak256`
+- EraVM miscompiles in merging of identical basic blocks and in the indexed memory operations optimization
+- Miscompiles in the LLVM mid-end optimizations, fixed by backporting patches from the LLVM mainline
+- EVM assembly codegen miscompiles with constant shift amounts of 256 and above, `codecopy` to offset 11, and colliding stack states of cloned blocks
+- Registers `r3`-`r6` not forwarded by the static and delegate `verbatim` system call instructions
+
 ## [1.5.18] - 2026-09-22
 
 ### Fixed
