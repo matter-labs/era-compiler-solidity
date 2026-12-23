@@ -18,11 +18,11 @@ Call simulations are the only way to use EraVM extensions in Solidity.
 *zksolc* recognizes a call simulation only if the address is a literal at the call in the Yul it compiles. This applies to Solidity compiled with the `yul` codegen, which is the *zksolc* default, and to Yul mode. The address argument of `call`, `staticcall` or `delegatecall` must be either:
 
 1. A literal, for example `staticcall(0, 0xFFFC, 0, 0xFFFF, 0, 0)`.
-2. A variable declared as `let a := 0xFFFC` earlier in the same block. Between the declaration and the call, there can only be variable declarations, assignments and expression statements, and none of them can assign or redeclare `a`. The call can also be in the condition of an `if` or the expression of a `switch` that follows them.
+2. A variable declared as `let a := 0xFFFC` earlier in the same block. Assigning the address to an existing variable (`a := 0xFFFC`) does not count. Between the declaration and the call, there can only be variable declarations, assignments and expression statements, and none of them can assign or redeclare `a`. The call can also be in the condition of an `if` or the expression of a `switch` that follows them.
 
 In any other case, the call is compiled as an ordinary call to that address, without an error or a warning. For example, this happens if the variable is declared in an outer block, assigned again, or used in the condition of a `for` loop.
 
-For Solidity, *zksolc* always enables the *solc* optimizer, which in practice leaves the address in one of the forms above, so simulations written as in the [instruction reference](#instruction-reference) work as expected. In Yul mode, *solc* does not optimize the input, so pass the address as a literal, or use [`verbatim`](#verbatim) instead.
+For Solidity, *zksolc* always enables the *solc* optimizer. It usually leaves the address as a literal, but it can replace it with a variable that holds the same value, for example one declared in an outer block or a Solidity variable, and then the call is compiled as an ordinary call. In Yul mode, *solc* does not optimize the input, so pass the address as a literal, or use [`verbatim`](#verbatim) instead.
 
 It is recommended to check that each simulation is compiled to the expected instruction, for example with [`--asm`](../02-command-line-interface.md#--asm). A simulation that was not recognized appears as an ordinary far call.
 
@@ -76,7 +76,7 @@ Instructions that use active pointers have a reference to this section.
 
 Constant arrays are a set of global arrays that can be used to store constant values. They are not accessible directly from Yul, but they can be used to store constant values that are used in multiple places in the contract.
 
-Where the constant array instructions below require a literal, the argument must be a literal at the call in the Yul that *zksolc* compiles. Unlike the [simulation address](#when-a-call-is-compiled-as-a-simulation), a variable is not accepted, even if it holds a literal, and compilation fails with an error such as `Const array index is missing`.
+Where the constant array instructions below require a literal, the argument must be a literal at the call in the Yul that *zksolc* compiles. Unlike the [simulation address](#when-a-call-is-compiled-as-a-simulation), a variable is not accepted, even if it holds a literal, and compilation fails with an error such as `Const array index is missing`. In Solidity, the *solc* optimizer can replace a literal argument with a variable that holds the same value, which also fails.
 
 
 
@@ -1151,7 +1151,7 @@ Gets a value from a [global array of constants](#constant-arrays).
 
 Index must be an 8-bit literal in the range `[0; 255]`.
 
-Offset can be any value, including one computed at runtime.
+Offset can be a runtime value. It is not bounds-checked.
 
 Pseudo-code:
 ```solidity

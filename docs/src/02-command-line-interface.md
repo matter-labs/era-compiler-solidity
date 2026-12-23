@@ -383,7 +383,7 @@ zksolc 'Simple.sol' --no-cbor-metadata
 
 Enables the EraVM extensions.
 
-If this flag is set, calls to addresses `0xFFFF` and below are substituted by special EraVM instructions. The address must be a literal at the call, as described in [When a call is compiled as a simulation](./eravm/06-extensions.md#when-a-call-is-compiled-as-a-simulation).
+If this flag is set, calls to the simulation addresses `0xFFD9`–`0xFFFF` are substituted by special EraVM instructions. The address must be a literal at the call, or a variable that *zksolc* can resolve to one, as described in [When a call is compiled as a simulation](./eravm/06-extensions.md#when-a-call-is-compiled-as-a-simulation).
 
 In Yul mode, the `verbatim_*` instruction family becomes available.
 
